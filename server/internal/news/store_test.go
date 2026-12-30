@@ -46,3 +46,23 @@ func TestEditNewsClearsFileName(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, got.FileName.Valid)
 }
+
+// TestGetNewsLatestBreaksDateTies checks that when articles share a date, the
+// one added last is the latest.
+func TestGetNewsLatestBreaksDateTies(t *testing.T) {
+	db, _ := testdb.Open(t)
+	store := news.NewNewsRepo(db)
+	ctx := context.Background()
+
+	// Reading the index backwards gives this order even if the query doesn't
+	// ask for it, so drop the index to test the query itself.
+	_, err := db.Exec(`DROP INDEX news_date_id_idx`)
+	require.NoError(t, err)
+	_, err = db.Exec(`INSERT INTO news (title, date) VALUES
+		('First', '2100-01-01'), ('Second', '2100-01-01'), ('Third', '2100-01-01')`)
+	require.NoError(t, err)
+
+	got, err := store.GetNewsLatest(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, "Third", got.Title)
+}

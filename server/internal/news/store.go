@@ -36,7 +36,7 @@ func (s *Store) getNewsLatest(ctx context.Context) (News, error) {
 	var newsDB News
 	builder := sq.Select("id", "title", "file_name", "date").
 		From("news").
-		OrderBy("date DESC").
+		OrderBy("date DESC", "id DESC").
 		Limit(1)
 	sql, args, err := builder.ToSql()
 	if err != nil {

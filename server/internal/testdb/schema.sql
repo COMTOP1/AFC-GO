@@ -77,6 +77,8 @@ CREATE TABLE news (
     date      TIMESTAMPTZ NOT NULL
 );
 
+CREATE INDEX news_date_id_idx ON news (date, id);
+
 CREATE TABLE whatson (
     id            SERIAL PRIMARY KEY,
     title         TEXT        NOT NULL,
