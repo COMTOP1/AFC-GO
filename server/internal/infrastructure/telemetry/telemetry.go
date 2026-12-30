@@ -12,6 +12,7 @@ import (
 
 	"go.opentelemetry.io/contrib/bridges/otelslog"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	"go.opentelemetry.io/otel/propagation"
@@ -72,12 +73,15 @@ func Setup(ctx context.Context, cfg Config) (shutdown func(context.Context) erro
 		host := endpointURL.Host
 		insecure := endpointURL.Scheme != "https"
 
-		res, resErr := resource.New(ctx,
-			resource.WithAttributes(
-				semconv.ServiceName(cfg.ServiceName),
-				semconv.ServiceVersion(cfg.ServiceVersion),
-			),
-		)
+		attrs := []attribute.KeyValue{
+			semconv.ServiceName(cfg.ServiceName),
+			semconv.ServiceVersion(cfg.ServiceVersion),
+		}
+		if allocID := os.Getenv("NOMAD_ALLOC_ID"); allocID != "" {
+			attrs = append(attrs, attribute.String("nomad.alloc.id", allocID))
+		}
+
+		res, resErr := resource.New(ctx, resource.WithAttributes(attrs...))
 		if resErr != nil {
 			return shutdown, fmt.Errorf("failed to build otel resource: %w", resErr)
 		}
