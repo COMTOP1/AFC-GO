@@ -56,9 +56,9 @@ func TestGetNewsLatestBreaksDateTies(t *testing.T) {
 
 	// Reading the index backwards gives this order even if the query doesn't
 	// ask for it, so drop the index to test the query itself.
-	_, err := db.Exec(`DROP INDEX news_date_id_idx`)
+	_, err := db.ExecContext(ctx, `DROP INDEX news_date_id_idx`)
 	require.NoError(t, err)
-	_, err = db.Exec(`INSERT INTO news (title, date) VALUES
+	_, err = db.ExecContext(ctx, `INSERT INTO news (title, date) VALUES
 		('First', '2100-01-01'), ('Second', '2100-01-01'), ('Third', '2100-01-01')`)
 	require.NoError(t, err)
 
